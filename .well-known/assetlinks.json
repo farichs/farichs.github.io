@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.farichs.twa",
+        "sha256_cert_fingerprints": ["AB:71:25:E0:9A:D6:C8:69:A9:23:6D:05:8E:31:7F:68:B3:2A:09:C5:A0:BF:1E:CD:85:7F:05:35:D6:36:6C:75"]
+      }
+    }]
