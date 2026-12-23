@@ -129,7 +129,9 @@ function dP(i){if(confirm('Hapus produk ini? Riwayat transaksi tetap tersimpan.'
 
 /* LAPORAN */
 function vLaporan(){const l=S.lp,n=l.per==='Harian'?10:l.per==='Bulanan'?7:4;let q=0,om=0,md=0;const top={},ad={};
- db.T.filter(t=>t.w.slice(0,n)===l.d.slice(0,n)).forEach(t=>t.it.forEach(i=>{if(l.p&&i.p!==l.p)return;const j=(i.hj-i.di+(i.ex||0))*i.q;q+=+i.q;om+=j;md+=i.hm*i.q;top[i.p]=(top[i.p]||0)+j;(i.ao||[]).forEach((a,k)=>{const nn=a.split(': ').slice(1).join(': ')||a;ad[nn]=ad[nn]||{q:0,r:0};ad[nn].q+=+i.q;ad[nn].r+=((i.ap&&i.ap[k])||0)*i.q})}));
+ db.T.filter(t=>t.w.slice(0,n)===l.d.slice(0,n)).forEach(t=>t.it.forEach(i=>{const E=(i.ao||[]).map((a,k)=>{const nn=a.split(': ').slice(1).join(': ')||a,pr=(i.ap&&i.ap[k])||0,lp=db.P.find(z=>z.n===nn);return{nn,pr,lp,sep:!!(lp&&pr>0)}}),sp=E.filter(e=>e.sep).reduce((a,e)=>a+e.pr,0);
+if(!l.p||i.p===l.p){const j=(i.hj-i.di+(i.ex||0)-sp)*i.q;q+=+i.q;om+=j;md+=i.hm*i.q;top[i.p]=(top[i.p]||0)+j;E.filter(e=>!e.sep).forEach(e=>{ad[e.nn]=ad[e.nn]||{q:0,r:0};ad[e.nn].q+=+i.q;ad[e.nn].r+=e.pr*i.q})}
+E.filter(e=>e.sep&&(!l.p||e.nn===l.p)).forEach(e=>{q+=+i.q;om+=e.pr*i.q;md+=e.lp.m*i.q;top[e.nn]=(top[e.nn]||0)+e.pr*i.q})}));
  return sel('Periode','l_per',['Harian','Bulanan','Tahunan'],l.per,"S.lp.per=this.value;render()")+`<label>Tanggal<input type="date" value="${l.d}" onchange="S.lp.d=this.value||today();render()"></label>`+sel('Produk','l_p',['(Semua Produk)',...db.P.map(p=>p.n)],l.p||'(Semua Produk)',"S.lp.p=this.value==='(Semua Produk)'?'':this.value;render()")
  +`<div class="stat"><div class="card"><small>Jumlah Terjual</small><b>${R(q)}</b></div><div class="card"><small>Omset</small><b>Rp ${R(om)}</b></div><div class="card"><small>Modal (HPP)</small><b>Rp ${R(md)}</b></div><div class="card"><small>Laba Bersih</small><b>Rp ${R(om-md)}</b></div></div>`
  +`<h4>Produk Terlaris (omset)</h4>`+(Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,x])=>`<div class="row"><span>${esc(k)}</span><b>Rp ${R(x)}</b></div>`).join('')||'<p>Tidak ada penjualan pada periode ini</p>')+ADH(ad)}
